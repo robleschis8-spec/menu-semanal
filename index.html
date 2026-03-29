@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>🍽️ Facilita tu horario de comidas</title>
+
+<style>
+body{font-family:Arial,sans-serif;margin:0}
+.seccion{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.inicio{background:linear-gradient(to right,#56ab2f,#a8e063);color:white}
+.preguntas{display:none;background:linear-gradient(to right,#a8e063,#56ab2f);color:white}
+.contenido{display:none;background:linear-gradient(to right,#a8e063,#56ab2f);padding:20px}
+.opciones label{display:block;margin:10px;font-size:18px}
+button{padding:12px 20px;margin:10px;border:none;border-radius:10px;background:#2e7d32;color:white;cursor:pointer}
+button:hover{background:#1b5e20}
+.container{width:90%}
+table{width:100%;border-collapse:collapse;background:white;border-radius:10px}
+th,td{padding:10px;text-align:center}
+th{background:#43a047;color:white}
+tr:nth-child(even){background:#f2f2f2}
+.lista{display:none;background:white;padding:20px;border-radius:10px;margin-top:20px}
+.mensaje{color:white;font-size:20px;margin-bottom:10px}
+</style>
+</head>
+
+<body>
+
+<div class="seccion inicio" id="inicio">
+<h1>🍽️ Facilita tu horario de comidas</h1>
+<p>Organiza tu semana de forma sencilla</p>
+<button onclick="irPreguntas()">Iniciar</button>
+</div>
+
+<div class="seccion preguntas" id="preguntas">
+<h2>¿Qué tipo de dieta quieres esta semana?</h2>
+<div class="opciones">
+<label><input type="radio" name="tipo" value="proteina"> Alta en proteínas</label>
+<label><input type="radio" name="tipo" value="bajaproteina"> Baja en proteínas</label>
+<label><input type="radio" name="tipo" value="calorias"> Alta en calorías</label>
+<label><input type="radio" name="tipo" value="bajacalorias"> Baja en calorías</label>
+<label><input type="radio" name="tipo" value="grasas"> Alta en grasas</label>
+<label><input type="radio" name="tipo" value="variado"> Comida variada</label>
+</div>
+<button onclick="generarMenu()">Generar Menú</button>
+</div>
+
+<div class="seccion contenido" id="contenido">
+<h1>Horario de comidas</h1>
+<div class="mensaje" id="mensaje"></div>
+<button onclick="mostrarMenu()">Ver Menú</button>
+<button onclick="mostrarLista()">Ver Lista</button>
+
+<div class="container">
+<table id="menu"></table>
+<div class="lista" id="lista"></div>
+</div>
+</div>
+
+<script>
+function irPreguntas(){
+ document.getElementById('inicio').style.display='none';
+ document.getElementById('preguntas').style.display='flex';
+}
+
+function generarMenu(){
+ document.getElementById('preguntas').style.display='none';
+ document.getElementById('contenido').style.display='flex';
+
+ let tipo=document.querySelector('input[name="tipo"]:checked')?.value;
+ let dias=["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
+ let menuHTML=`<tr><th>Día</th><th>Almuerzo</th><th>Cena</th></tr>`;
+ let ingredientes=new Set();
+ let almuerzos=[],cenas=[],titulo="";
+
+ const recetas={
+ "Lomo saltado":["carne","cebolla","tomate","papas","arroz","aceite"],
+ "Arroz con pollo":["arroz","pollo","zanahoria","arvejas","cebolla"],
+ "Pescado":["pescado","limón","sal","aceite"],
+ "Pollo teriyaki":["pollo","salsa teriyaki","arroz"],
+ "Carne":["carne","sal","aceite"],
+ "Atún":["atún","mayonesa"],
+ "Huevos":["huevos","aceite"],
+ "Pollo con ensalada":["pollo","lechuga","tomate"],
+ "Ensalada":["lechuga","tomate","cebolla"],
+ "Sopa":["agua","verduras","sal"],
+ "Hamburguesa":["pan","carne","lechuga","tomate"],
+ "Pizza":["harina","queso","tomate"],
+ "Pasta":["fideos","salsa","sal"],
+ "Pollo frito":["pollo","aceite","harina"],
+ "Tacos":["tortilla","carne","lechuga"],
+ "Lasagna":["fideos","carne","queso"],
+ "Sandwich":["pan","jamón","queso"],
+ "Papas fritas":["papas","aceite","sal"],
+ "Queso":["leche"],
+ "Yogurt":["leche"],
+ "Fruta":["fruta"],
+ "Verduras":["zanahoria","lechuga","tomate"],
+ "Quinua":["quinua","agua"],
+ "Ceviche":["pescado","limón","cebolla"]
+ };
+
+ if(tipo==="proteina"){
+ titulo="Plan alto en proteínas";
+ almuerzos=["Lomo saltado","Arroz con pollo","Pescado","Pollo teriyaki","Carne","Atún","Huevos"];
+ cenas=["Pollo con ensalada","Atún","Huevos","Pollo con ensalada","Carne","Queso","Yogurt"];
+ }
+ else if(tipo==="bajaproteina"){
+ titulo="Plan bajo en proteínas";
+ almuerzos=["Pasta","Arroz con pollo","Sopa","Verduras","Ensalada","Papas fritas","Pan"];
+ cenas=["Pan","Fruta","Sopa","Ensalada","Galletas","Jugos","Cereal"];
+ }
+ else if(tipo==="calorias"){
+ titulo="Plan alto en calorías";
+ almuerzos=["Hamburguesa","Pizza","Pasta","Pollo frito","Arroz con pollo","Tacos","Lasagna"];
+ cenas=["Sandwich","Pizza","Pollo frito","Hamburguesa","Pan","Batido","Papas fritas"];
+ }
+ else if(tipo==="bajacalorias"){
+ titulo="Plan bajo en calorías";
+ almuerzos=["Ensalada","Verduras","Sopa","Pescado","Pollo con ensalada","Quinua","Verduras"];
+ cenas=["Ensalada","Sopa","Fruta","Verduras","Yogurt","Infusión","Galletas integrales"];
+ }
+ else if(tipo==="grasas"){
+ titulo="Plan alto en grasas";
+ almuerzos=["Pizza","Hamburguesa","Pollo frito","Papas fritas","Carne","Queso","Tacos"];
+ cenas=["Sandwich","Queso","Hamburguesa","Pizza","Pollo frito","Papas fritas","Embutidos"];
+ }
+ else{
+ titulo="Plan variado";
+ almuerzos=["Ceviche","Arroz con pollo","Pizza","Pasta","Tacos","Pollo frito","Lentejas"];
+ cenas=["Sandwich","Ensalada","Sopa","Pizza","Pollo frito","Pan","Jugos"];
+ }
+
+ for(let i=0;i<7;i++){
+ menuHTML+=`<tr><td>${dias[i]}</td><td>${almuerzos[i]}</td><td>${cenas[i]}</td></tr>`;
+
+ [almuerzos[i],cenas[i]].forEach(plato=>{
+ if(recetas[plato]){
+ recetas[plato].forEach(ing=>ingredientes.add(ing));
+ }
+ });
+ }
+
+ document.getElementById('mensaje').innerText=titulo;
+ document.getElementById('menu').innerHTML=menuHTML;
+
+ let listaHTML=`<h2>🛒 Lista de Compras</h2><ul>`;
+ ingredientes.forEach(i=>{listaHTML+=`<li>${i}</li>`});
+ listaHTML+=`</ul>`;
+
+ document.getElementById('lista').innerHTML=listaHTML;
+}
+
+function mostrarLista(){
+ document.getElementById('lista').style.display='block';
+ document.getElementById('menu').style.display='none';
+}
+
+function mostrarMenu(){
+ document.getElementById('lista').style.display='none';
+ document.getElementById('menu').style.display='table';
+}
+</script>
+
+</body>
+</html>
